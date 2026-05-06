@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议复盘分析报告</title>
+    <style>
+        :root {
+            --primary-color: #1a365d;
+            --secondary-color: #2c5282;
+            --accent-color: #3182ce;
+            --success-color: #38a169;
+            --warning-color: #d69e2e;
+            --danger-color: #e53e3e;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --bg-light: #f7fafc;
+            --bg-white: #ffffff;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-light);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: var(--bg-light);
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .card-header .icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .info-item {
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .info-item .label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .info-item .value {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Score Section */
+        .score-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .score-card {
+            background: var(--bg-white);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .score-card .score-title {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 16px;
+            position: relative;
+        }
+
+        .score-circle svg {
+            transform: rotate(-90deg);
+        }
+
+        .score-circle .bg {
+            fill: none;
+            stroke: var(--border-color);
+            stroke-width: 8;
+        }
+
+        .score-circle .progress {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .score-circle .score-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .score-card.short-term .progress { stroke: var(--accent-color); }
+        .score-card.short-term .score-value { color: var(--accent-color); }
+        .score-card.long-term .progress { stroke: var(--success-color); }
+        .score-card.long-term .score-value { color: var(--success-color); }
+        .score-card.overall .progress { stroke: var(--primary-color); }
+        .score-card.overall .score-value { color: var(--primary-color); }
+
+        /* Dimension Tables */
+        .dimension-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .dimension-table th,
+        .dimension-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dimension-table th {
+            background: var(--bg-light);
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .dimension-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .dimension-table tr:hover {
+            background: var(--bg-light);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-bar .bar {
+            flex: 1;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar .fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-bar .score {
+            min-width: 40px;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .fill.score-1-3 { background: var(--danger-color); }
+        .fill.score-4-5 { background: var(--warning-color); }
+        .fill.score-6-7 { background: var(--accent-color); }
+        .fill.score-8-10 { background: var(--success-color); }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 24px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 4px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            border: 3px solid var(--bg-white);
+            box-shadow: var(--shadow);
+        }
+
+        .timeline-item .time {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .timeline-item .title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .timeline-item .content {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+        }
+
+        /* Problem Cards */
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .problem-card {
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .problem-card.severity-moderate {
+            border-left-color: var(--warning-color);
+        }
+
+        .problem-card .severity {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .problem-card .severity.severe {
+            background: #fed7d7;
+            color: var(--danger-color);
+        }
+
+        .problem-card .severity.moderate {
+            background: #fefcbf;
+            color: #b7791f;
+        }
+
+        .problem-card h4 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .problem-card ul {
+            list-style: none;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .problem-card li {
+            padding: 4px 0;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .problem-card li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+        }
+
+        /* Suggestion Cards */
+        .suggestion-section {
+            margin-bottom: 32px;
+        }
+
+        .suggestion-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .suggestion-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .suggestion-header .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge.short-term {
+            background: #bee3f8;
+            color: var(--accent-color);
+        }
+
+        .badge.mid-term {
+            background: #c6f6d5;
+            color: var(--success-color);
+        }
+
+        .badge.long-term {
+            background: #e9d8fd;
+            color: #805ad5;
+        }
+
+        .suggestion-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .suggestion-item {
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .suggestion-item h4 {
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .suggestion-item h4 .number {
+            width: 24px;
+            height: 24px;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+
+        .suggestion-item p {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .suggestion-item .time-investment {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: white;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .checklist {
+            list-style: none;
+            margin-top: 12px;
+        }
+
+        .checklist li {
+            padding: 6px 0;
+            padding-left: 24px;
+            position: relative;
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+        }
+
+        .checklist li::before {
+            content: '☐';
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+        }
+
+        /* Appendix Tables */
+        .appendix-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9375rem;
+        }
+
+        .appendix-table th,
+        .appendix-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        .appendix-table th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        .appendix-table tr:nth-child(even) {
+            background: var(--bg-light);
+        }
+
+        /* Summary Section */
+        .summary-box {
+            background: linear-gradient(135deg, var(--bg-light) 0%, white 100%);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .summary-box p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .summary-list {
+            list-style: none;
+        }
+
+        .summary-list li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: var(--text-primary);
+        }
+
+        .summary-list li::before {
+            content: attr(data-number);
+            position: absolute;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Charts */
+        .chart-container {
+            margin: 20px 0;
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bar-label {
+            min-width: 100px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .bar-track {
+            flex: 1;
+            height: 24px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Filler Words Chart */
+        .filler-chart {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .filler-item {
+            text-align: center;
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: 8px;
+        }
+
+        .filler-item .word {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .filler-item .count {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                max-width: 100%;
+            }
+            .card {
+                box-shadow: none;
+                border: 1px solid var(--border-color);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 24px;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .card-body {
+                padding: 16px;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .score-overview {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>会议复盘分析报告</h1>
+            <p class="subtitle">9678看门狗导致无法点爆问题方案评审</p>
+        </header>
+
+        <!-- Basic Info -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📋</span>
+                <h2>基本信息</h2>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="label">会议主题</div>
+                        <div class="value">9678看门狗导致无法点爆问题方案评审</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">会议时长</div>
+                        <div class="value">52分32秒</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">分析对象</div>
+                        <div class="value">罗伟杰</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">发言时长</div>
+                        <div class="value">32分57秒</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">发言占比</div>
+                        <div class="value">62.7%</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">发言字数</div>
+                        <div class="value">7,859字</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Overview -->
+        <div class="score-overview">
+            <div class="score-card short-term">
+                <div class="score-title">短期目标得分</div>
+                <div class="score-circle">
+                    <svg width="120" height="120">
+                        <circle class="bg" cx="60" cy="60" r="52"></circle>
+                        <circle class="progress" cx="60" cy="60" r="52"
+                            stroke-dasharray="326.7"
+                            stroke-dashoffset="138.8"></circle>
+                    </svg>
+                    <div class="score-value">5.75</div>
+                </div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">影响汇报通过率</div>
+            </div>
+            <div class="score-card long-term">
+                <div class="score-title">长期目标得分</div>
+                <div class="score-circle">
+                    <svg width="120" height="120">
+                        <circle class="bg" cx="60" cy="60" r="52"></circle>
+                        <circle class="progress" cx="60" cy="60" r="52"
+                            stroke-dasharray="326.7"
+                            stroke-dashoffset="147.0"></circle>
+                    </svg>
+                    <div class="score-value">5.5</div>
+                </div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">影响表达能力</div>
+            </div>
+            <div class="score-card overall">
+                <div class="score-title">综合评分</div>
+                <div class="score-circle">
+                    <svg width="120" height="120">
+                        <circle class="bg" cx="60" cy="60" r="52"></circle>
+                        <circle class="progress" cx="60" cy="60" r="52"
+                            stroke-dasharray="326.7"
+                            stroke-dashoffset="143.3"></circle>
+                    </svg>
+                    <div class="score-value">5.6</div>
+                </div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">满分10分</div>
+            </div>
+        </div>
+
+        <!-- Short-term Dimensions -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">🎯</span>
+                <h2>短期目标维度评分</h2>
+            </div>
+            <div class="card-body">
+                <table class="dimension-table">
+                    <thead>
+                        <tr>
+                            <th>维度</th>
+                            <th>评分</th>
+                            <th>进度</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>逻辑结构</strong></td>
+                            <td>6.0</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="bar">
+                                        <div class="fill score-6-7" style="width: 60%"></div>
+                                    </div>
+                                    <span class="score">6/10</span>
+                                </div>
+                            </td>
+                            <td>开场完整，但结尾缺失，结论未先行</td>
+                        </tr>
+                        <tr>
+                            <td><strong>听众适配</strong></td>
+                            <td>4.0</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="bar">
+                                        <div class="fill score-4-5" style="width: 40%"></div>
+                                    </div>
+                                    <span class="score">4/10</span>
+                                </div>
+                            </td>
+                            <td>术语密度过高(16.5%)，仅15%术语有解释</td>
+                        </tr>
+                        <tr>
+                            <td><strong>决策促成</strong></td>
+                            <td>8.0</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="bar">
+                                        <div class="fill score-8-10" style="width: 80%"></div>
+                                    </div>
+                                    <span class="score">8/10</span>
+                                </div>
+                            </td>
+                            <td>问题定义清晰，方案完整，行动项明确</td>
+                        </tr>
+                        <tr>
+                            <td><strong>论证质量</strong></td>
+                            <td>5.0</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="bar">
+                                        <div class="fill score-4-5" style="width: 50%"></div>
+                                    </div>
+                                    <span class="score">5/10</span>
+                                </div>
+                            </td>
+                            <td>因果链完整，但缺少量化数据支撑</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Long-term Dimensions -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📈</span>
+                <h2>长期目标维度评分</h2>
+            </div>
+            <div class="card-body">
+                <table class="dimension-table">
+                    <thead>
+                        <tr>
+                            <th>维度</th>
+                            <th>评分</th>
+                            <th>进度</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>表达流畅度</strong></td>
+                            <td>3.0</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="bar">
+                                        <div class="fill score-1-3" style="width: 30%"></div>
+                                    </div>
+                                    <span class="score">3/10</span>
+                                </div>
+                            </td>
+                            <td>填充词频率12.9次/分钟，严重偏高</td>
+                        </tr>
+                        <tr>
+                            <td><strong>声音表现力</strong></td>
+                            <td>6.0</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="bar">
+                                        <div class="fill score-6-7" style="width: 60%"></div>
+                                    </div>
+                                    <span class="score">6/10</span>
+                                </div>
+                            </td>
+                            <td>F0变化范围正常，但部分段落单调</td>
+                        </tr>
+                        <tr>
+                            <td><strong>自信度</strong></td>
+                            <td>7.0</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="bar">
+                                        <div class="fill score-6-7" style="width: 70%"></div>
+                                    </div>
+                                    <span class="score">7/10</span>
+                                </div>
+                            </td>
+                            <td>能量稳定，结论陈述清晰</td>
+                        </tr>
+                        <tr>
+                            <td><strong>应变能力</strong></td>
+                            <td>6.0</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="bar">
+                                        <div class="fill score-6-7" style="width: 60%"></div>
+                                    </div>
+                                    <span class="score">6/10</span>
+                                </div>
+                            </td>
+                            <td>回应逻辑基本清晰，但部分回应语速过快</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Key Segments -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">🎬</span>
+                <h2>关键片段分析</h2>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="time">片段1 · 00:05:18 - 00:06:34</div>
+                        <div class="title">开场背景介绍</div>
+                        <div class="content">
+                            <p><strong>情境：</strong>会议开始，汇报问题背景和技术原理</p>
+                            <p><strong>行为：</strong>语速4.0音节/秒（正常），F0变化835Hz（表现力好），技术背景交代清晰，但填充词过多（19次）</p>
+                            <p><strong>建议：</strong>开场可以更加简洁，填充词控制是首要改进点</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="time">片段2 · 00:18:12 - 00:19:56</div>
+                        <div class="title">技术方案阐述</div>
+                        <div class="content">
+                            <p><strong>情境：</strong>阐述软件复现方案和横展分析</p>
+                            <p><strong>行为：</strong>语速4.0音节/秒，F0变化正常，术语密集（WDT、ISR、fuse等），缺少解释，填充词22次</p>
+                            <p><strong>建议：</strong>为专业术语添加通俗解释，如"看门狗（WDT）就像一个定时器"</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="time">片段3 · 00:33:52 - 00:34:18</div>
+                        <div class="title">风险说明</div>
+                        <div class="content">
+                            <p><strong>情境：</strong>说明喂狗失败的风险分析</p>
+                            <p><strong>行为：</strong>F0变化仅111.7Hz（低于基准152.7Hz），语速正常，含关键词"风险"，但音频未强调</p>
+                            <p><strong>建议：</strong>在"风险"关键词处提高音调或音量，或稍作停顿后重述</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="time">片段4 · 00:49:24 - 00:51:55</div>
+                        <div class="title">结论陈述</div>
+                        <div class="content">
+                            <p><strong>情境：</strong>总结会议，确认后续行动</p>
+                            <p><strong>行为：</strong>语速正常，能量稳定，结尾不完整，缺少明确的行动项总结</p>
+                            <p><strong>建议：</strong>结尾应包含：结论→后续计划→责任人→时间点</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Problem Diagnosis -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">🔍</span>
+                <h2>问题诊断</h2>
+            </div>
+            <div class="card-body">
+                <div class="problem-grid">
+                    <div class="problem-card">
+                        <span class="severity severe">严重</span>
+                        <h4>填充词过多</h4>
+                        <ul>
+                            <li>共检测到425次填充词</li>
+                            <li>频率12.9次/分钟</li>
+                            <li>常见：嗯、啊、这个、那个</li>
+                            <li>根因：思考时间不足，边想边说</li>
+                        </ul>
+                    </div>
+                    <div class="problem-card">
+                        <span class="severity severe">严重</span>
+                        <h4>术语未解释</h4>
+                        <ul>
+                            <li>13个专业术语，仅2个得到解释</li>
+                            <li>未解释：WDT、ISR、fuse、SSM等</li>
+                            <li>根因：假设听众具备相同技术背景</li>
+                        </ul>
+                    </div>
+                    <div class="problem-card severity-moderate">
+                        <span class="severity moderate">中等</span>
+                        <h4>语速不稳定</h4>
+                        <ul>
+                            <li>17个段落语速超过基准30%</li>
+                            <li>最高达10.8音节/秒</li>
+                            <li>场景：回应质疑、技术细节阐述</li>
+                        </ul>
+                    </div>
+                    <div class="problem-card severity-moderate">
+                        <span class="severity moderate">中等</span>
+                        <h4>结尾不完整</h4>
+                        <ul>
+                            <li>缺少明确的行动项总结</li>
+                            <li>根因：时间把控不足</li>
+                            <li>影响：听众对后续行动不够清晰</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Improvement Suggestions -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">💡</span>
+                <h2>改进建议</h2>
+            </div>
+            <div class="card-body">
+                <!-- Short-term -->
+                <div class="suggestion-section">
+                    <div class="suggestion-header">
+                        <span class="badge short-term">短期</span>
+                        <span>下次汇报可改进</span>
+                    </div>
+                    <div class="suggestion-list">
+                        <div class="suggestion-item">
+                            <h4><span class="number">1</span>填充词控制</h4>
+                            <p><strong>术语卡片法：</strong>列出汇报中的所有专业术语，为每个术语准备一句通俗解释</p>
+                            <p>示例："看门狗（WDT）就像一个定时器，如果不定期'喂'它，它就会'叫'"</p>
+                            <div class="time-investment">⏱ 时间投入：会前30分钟</div>
+                        </div>
+                        <div class="suggestion-item">
+                            <h4><span class="number">2</span>结尾三要素检查</h4>
+                            <p>每次汇报结尾必须包含：</p>
+                            <ul class="checklist">
+                                <li>结论（一句话概括）</li>
+                                <li>后续计划（具体步骤）</li>
+                                <li>责任人+时间点</li>
+                            </ul>
+                            <div class="time-investment">⏱ 时间投入：会前5分钟</div>
+                        </div>
+                        <div class="suggestion-item">
+                            <h4><span class="number">3</span>关键词强调</h4>
+                            <p>在稿子上标记需要强调的关键词：</p>
+                            <p>↑ 提高音调 | ⏸ 停顿 | 💪 加大音量</p>
+                            <div class="time-investment">⏱ 时间投入：会前10分钟</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mid-term -->
+                <div class="suggestion-section">
+                    <div class="suggestion-header">
+                        <span class="badge mid-term">中期</span>
+                        <span>1-3个月提升</span>
+                    </div>
+                    <div class="suggestion-list">
+                        <div class="suggestion-item">
+                            <h4><span class="number">1</span>录音自检（每日5分钟）</h4>
+                            <ul class="checklist">
+                                <li>录制一段工作汇报（2-3分钟）</li>
+                                <li>回放时记录填充词次数</li>
+                                <li>目标：连续3天降至 < 5次/分钟</li>
+                            </ul>
+                        </div>
+                        <div class="suggestion-item">
+                            <h4><span class="number">2</span>停顿替代法</h4>
+                            <ul class="checklist">
+                                <li>感到想说"嗯"时，改为停顿1秒</li>
+                                <li>用"首先...其次...最后"组织思路</li>
+                                <li>停顿显得在思考，填充词显得不自信</li>
+                            </ul>
+                        </div>
+                        <div class="suggestion-item">
+                            <h4><span class="number">3</span>语调变化训练</h4>
+                            <ul class="checklist">
+                                <li>每日3分钟关键词强调练习</li>
+                                <li>用"惊讶""坚定""关切"三种语气读同一段话</li>
+                                <li>目标：F0变化范围达到30Hz以上</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Long-term -->
+                <div class="suggestion-section">
+                    <div class="suggestion-header">
+                        <span class="badge long-term">长期</span>
+                        <span>职业发展</span>
+                    </div>
+                    <div class="suggestion-list">
+                        <div class="suggestion-item">
+                            <h4><span class="number">1</span>结构化思维培养</h4>
+                            <ul class="checklist">
+                                <li>每周2次金字塔原理练习</li>
+                                <li>对任何主张追问"为什么"至少3层</li>
+                                <li>建立个人汇报模板库</li>
+                            </ul>
+                        </div>
+                        <div class="suggestion-item">
+                            <h4><span class="number">2</span>压力应对训练</h4>
+                            <ul class="checklist">
+                                <li>会议前列出可能被问的5-10个问题</li>
+                                <li>为每个问题准备30秒标准回答</li>
+                                <li>请同事在预演时故意提出刁钻问题</li>
+                            </ul>
+                        </div>
+                        <div class="suggestion-item">
+                            <h4><span class="number">3</span>公众演讲训练</h4>
+                            <ul class="checklist">
+                                <li>参加Toastmasters或类似组织</li>
+                                <li>学习高层汇报的电梯演讲格式</li>
+                                <li>建立个人演讲风格</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appendix -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📊</span>
+                <h2>附录数据</h2>
+            </div>
+            <div class="card-body">
+                <h3 style="margin-bottom: 16px; color: var(--primary-color);">发言时长分布</h3>
+                <div class="chart-container">
+                    <div class="bar-chart">
+                        <div class="bar-row">
+                            <span class="bar-label">0-15min</span>
+                            <div class="bar-track">
+                                <div class="bar-fill" style="width: 15%; background: var(--accent-color);">8段 · 4分32秒</div>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">15-30min</span>
+                            <div class="bar-track">
+                                <div class="bar-fill" style="width: 48%; background: var(--success-color);">28段 · 14分18秒</div>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">30-45min</span>
+                            <div class="bar-track">
+                                <div class="bar-fill" style="width: 36%; background: var(--warning-color);">30段 · 10分45秒</div>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">45-52min</span>
+                            <div class="bar-track">
+                                <div class="bar-fill" style="width: 11%; background: var(--danger-color);">10段 · 3分22秒</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 24px 0 16px; color: var(--primary-color);">音频特征统计</h3>
+                <table class="appendix-table">
+                    <thead>
+                        <tr>
+                            <th>特征</th>
+                            <th>数值</th>
+                            <th>评价</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>平均语速</td>
+                            <td>4.9音节/秒</td>
+                            <td>正常</td>
+                        </tr>
+                        <tr>
+                            <td>F0均值</td>
+                            <td>142Hz</td>
+                            <td>正常（男性）</td>
+                        </tr>
+                        <tr>
+                            <td>F0变化范围</td>
+                            <td>153Hz</td>
+                            <td>正常</td>
+                        </tr>
+                        <tr>
+                            <td>发声占比</td>
+                            <td>66.2%</td>
+                            <td>正常</td>
+                        </tr>
+                        <tr>
+                            <td>长停顿次数</td>
+                            <td>110次</td>
+                            <td>偏多</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin: 24px 0 16px; color: var(--primary-color);">填充词统计</h3>
+                <div class="filler-chart">
+                    <div class="filler-item">
+                        <div class="word">嗯</div>
+                        <div class="count">~80次</div>
+                    </div>
+                    <div class="filler-item">
+                        <div class="word">这个</div>
+                        <div class="count">~70次</div>
+                    </div>
+                    <div class="filler-item">
+                        <div class="word">那个</div>
+                        <div class="count">~50次</div>
+                    </div>
+                    <div class="filler-item">
+                        <div class="word">就是说</div>
+                        <div class="count">~40次</div>
+                    </div>
+                    <div class="filler-item">
+                        <div class="word">然后</div>
+                        <div class="count">~35次</div>
+                    </div>
+                    <div class="filler-item">
+                        <div class="word">对</div>
+                        <div class="count">~30次</div>
+                    </div>
+                    <div class="filler-item">
+                        <div class="word">啊</div>
+                        <div class="count">~25次</div>
+                    </div>
+                    <div class="filler-item">
+                        <div class="word">其他</div>
+                        <div class="count">~95次</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📝</span>
+                <h2>总结</h2>
+            </div>
+            <div class="card-body">
+                <div class="summary-box">
+                    <p>本次汇报在技术内容上准备充分，问题定义清晰，方案完整。主要改进空间在于：</p>
+                    <ul class="summary-list">
+                        <li data-number="1"><strong>填充词控制：</strong>12.9次/分钟的填充词频率严重影响专业形象，建议优先改进</li>
+                        <li data-number="2"><strong>听众适配：</strong>术语密度过高且缺少解释，非技术背景听众难以理解</li>
+                        <li data-number="3"><strong>语速稳定性：</strong>部分段落语速过快，听众难以跟上</li>
+                        <li data-number="4"><strong>结尾完整性：</strong>缺少明确的行动项总结</li>
+                    </ul>
+                    <p style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+                        建议按照<strong>短期→中期→长期</strong>的顺序逐步改进，重点关注<strong>填充词控制</strong>和<strong>术语解释</strong>，这两项改进可以立即提升汇报的专业度和听众理解度。
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 0.875rem;">
+            <p>会议复盘分析报告 · 生成时间：2026年5月5日</p>
+        </footer>
+    </div>
+</body>
+</html>

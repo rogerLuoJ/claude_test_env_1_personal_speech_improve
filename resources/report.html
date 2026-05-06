@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议复盘分析报告</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #1a365d;
+            --secondary-color: #2c5282;
+            --accent-color: #3182ce;
+            --success-color: #38a169;
+            --warning-color: #d69e2e;
+            --danger-color: #e53e3e;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --bg-light: #f7fafc;
+            --bg-white: #ffffff;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-light);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: var(--bg-light);
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .card-header .icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .info-item {
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .info-item .label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .info-item .value {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Score Section */
+        .score-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .score-card {
+            background: var(--bg-white);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .score-card .score-title {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 16px;
+            position: relative;
+        }
+
+        .score-circle svg {
+            transform: rotate(-90deg);
+        }
+
+        .score-circle .bg {
+            fill: none;
+            stroke: var(--border-color);
+            stroke-width: 8;
+        }
+
+        .score-circle .progress {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .score-circle .score-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .score-card.short-term .progress { stroke: var(--accent-color); }
+        .score-card.short-term .score-value { color: var(--accent-color); }
+        .score-card.long-term .progress { stroke: var(--success-color); }
+        .score-card.long-term .score-value { color: var(--success-color); }
+        .score-card.overall .progress { stroke: var(--primary-color); }
+        .score-card.overall .score-value { color: var(--primary-color); }
+
+        /* Dimension Tables */
+        .dimension-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .dimension-table th,
+        .dimension-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dimension-table th {
+            background: var(--bg-light);
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .dimension-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .dimension-table tr:hover {
+            background: var(--bg-light);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-bar .bar {
+            flex: 1;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar .fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-bar .score {
+            min-width: 40px;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .fill.score-1-3 { background: var(--danger-color); }
+        .fill.score-4-5 { background: var(--warning-color); }
+        .fill.score-6-7 { background: var(--accent-color); }
+        .fill.score-8-10 { background: var(--success-color); }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 24px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 4px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            border: 3px solid var(--bg-white);
+            box-shadow: var(--shadow);
+        }
+
+        .timeline-item .time {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .timeline-item .title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .timeline-item .content {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+        }
+
+        .timeline-item .content p {
+            margin-bottom: 4px;
+        }
+
+        /* Problem Cards */
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .problem-card {
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .problem-card.severity-moderate {
+            border-left-color: var(--warning-color);
+        }
+
+        .problem-card .severity {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .problem-card .severity.severe {
+            background: #fed7d7;
+            color: var(--danger-color);
+        }
+
+        .problem-card .severity.moderate {
+            background: #fefcbf;
+            color: #b7791f;
+        }
+
+        .problem-card h4 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .problem-card ul {
+            list-style: none;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .problem-card li {
+            padding: 4px 0;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .problem-card li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+        }
+
+        /* Suggestion Cards */
+        .suggestion-section {
+            margin-bottom: 32px;
+        }
+
+        .suggestion-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .suggestion-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .suggestion-header .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge.short-term {
+            background: #bee3f8;
+            color: var(--accent-color);
+        }
+
+        .badge.mid-term {
+            background: #c6f6d5;
+            color: var(--success-color);
+        }
+
+        .badge.long-term {
+            background: #e9d8fd;
+            color: #805ad5;
+        }
+
+        .suggestion-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .suggestion-item {
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .suggestion-item h4 {
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .suggestion-item h4 .number {
+            width: 24px;
+            height: 24px;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+
+        .suggestion-item p {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .suggestion-item .time-investment {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: white;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .checklist {
+            list-style: none;
+            margin-top: 12px;
+        }
+
+        .checklist li {
+            padding: 6px 0;
+            padding-left: 24px;
+            position: relative;
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+        }
+
+        .checklist li::before {
+            content: '☐';
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+        }
+
+        /* Charts */
+        .chart-container {
+            margin: 20px 0;
+            position: relative;
+            height: 300px;
+        }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Radar Chart */
+        .radar-container {
+            height: 350px;
+            position: relative;
+        }
+
+        /* Appendix Tables */
+        .appendix-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9375rem;
+        }
+
+        .appendix-table th,
+        .appendix-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        .appendix-table th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        .appendix-table tr:nth-child(even) {
+            background: var(--bg-light);
+        }
+
+        /* Filler Words Chart */
+        .filler-chart {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .filler-item {
+            text-align: center;
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: 8px;
+        }
+
+        .filler-item .word {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .filler-item .count {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        /* Summary Section */
+        .summary-box {
+            background: linear-gradient(135deg, var(--bg-light) 0%, white 100%);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .summary-box p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .summary-list {
+            list-style: none;
+        }
+
+        .summary-list li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: var(--text-primary);
+        }
+
+        .summary-list li::before {
+            content: attr(data-number);
+            position: absolute;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Methodology Section */
+        .methodology-section {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 24px;
+        }
+
+        .methodology-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+        }
+
+        .methodology-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .methodology-card {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .methodology-card h4 {
+            color: var(--primary-color);
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+
+        .methodology-card p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .methodology-card .source {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                max-width: 100%;
+            }
+            .card {
+                box-shadow: none;
+                border: 1px solid var(--border-color);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 24px;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .card-body {
+                padding: 16px;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .score-overview {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>会议复盘分析报告</h1>
+            <p class="subtitle">9678看门狗导致无法点爆问题方案评审</p>
+        </header>
+
+        <!-- Basic Info -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📋</span>
+                <h2>基本信息</h2>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <div class="info-item">
+            <div class="label">项目</div>
+            <div class="value">内容</div>
+        </div>
+<div class="info-item">
+            <div class="label">会议主题</div>
+            <div class="value">9678看门狗导致无法点爆问题方案评审</div>
+        </div>
+<div class="info-item">
+            <div class="label">会议时长</div>
+            <div class="value">52分32秒</div>
+        </div>
+<div class="info-item">
+            <div class="label">分析对象</div>
+            <div class="value">罗伟杰</div>
+        </div>
+<div class="info-item">
+            <div class="label">发言时长</div>
+            <div class="value">32分57秒</div>
+        </div>
+<div class="info-item">
+            <div class="label">发言字数</div>
+            <div class="value">7784字</div>
+        </div>
+<div class="info-item">
+            <div class="label">分析日期</div>
+            <div class="value">2026年05月05日</div>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Overview -->
+        <div class="score-overview">
+            <div class="score-card short-term">
+                <div class="score-title">短期目标得分</div>
+                <div class="score-circle">
+                    <svg width="120" height="120">
+                        <circle class="bg" cx="60" cy="60" r="52"></circle>
+                        <circle class="progress" cx="60" cy="60" r="52"
+                            stroke-dasharray="326.7"
+                            stroke-dashoffset="137.2"></circle>
+                    </svg>
+                    <div class="score-value">5.80</div>
+                </div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">影响汇报通过率</div>
+            </div>
+            <div class="score-card long-term">
+                <div class="score-title">长期目标得分</div>
+                <div class="score-circle">
+                    <svg width="120" height="120">
+                        <circle class="bg" cx="60" cy="60" r="52"></circle>
+                        <circle class="progress" cx="60" cy="60" r="52"
+                            stroke-dasharray="326.7"
+                            stroke-dashoffset="130.7"></circle>
+                    </svg>
+                    <div class="score-value">6.0</div>
+                </div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">影响表达能力</div>
+            </div>
+            <div class="score-card overall">
+                <div class="score-title">综合评分</div>
+                <div class="score-circle">
+                    <svg width="120" height="120">
+                        <circle class="bg" cx="60" cy="60" r="52"></circle>
+                        <circle class="progress" cx="60" cy="60" r="52"
+                            stroke-dasharray="326.7"
+                            stroke-dashoffset="133.9"></circle>
+                    </svg>
+                    <div class="score-value">5.9</div>
+                </div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">满分10分</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📊</span>
+                <h2>评分可视化</h2>
+            </div>
+            <div class="card-body">
+                <div class="chart-row">
+                    <div class="radar-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Short-term Dimensions -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">🎯</span>
+                <h2>短期目标维度评分</h2>
+            </div>
+            <div class="card-body">
+                <table class="dimension-table">
+                    <thead>
+                        <tr>
+                            <th>维度</th>
+                            <th>评分</th>
+                            <th>进度</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+            <td><strong>逻辑结构</strong></td>
+            <td>6.0</td>
+            <td>
+                <div class="progress-bar">
+                    <div class="bar">
+                        <div class="fill score-6-7" style="width: 60.0%"></div>
+                    </div>
+                    <span class="score">6/10</span>
+                </div>
+            </td>
+            <td>开场完整但结尾缺失，结论未先行</td>
+        </tr>
+<tr>
+            <td><strong>听众适配</strong></td>
+            <td>5.0</td>
+            <td>
+                <div class="progress-bar">
+                    <div class="bar">
+                        <div class="fill score-4-5" style="width: 50.0%"></div>
+                    </div>
+                    <span class="score">5/10</span>
+                </div>
+            </td>
+            <td>术语密度过高(0.165)，非技术听众难以理解</td>
+        </tr>
+<tr>
+            <td><strong>决策促成</strong></td>
+            <td>8.0</td>
+            <td>
+                <div class="progress-bar">
+                    <div class="bar">
+                        <div class="fill score-8-10" style="width: 80.0%"></div>
+                    </div>
+                    <span class="score">8/10</span>
+                </div>
+            </td>
+            <td>问题定义清晰，方案完整，行动项明确</td>
+        </tr>
+<tr>
+            <td><strong>论证质量</strong></td>
+            <td>6.0</td>
+            <td>
+                <div class="progress-bar">
+                    <div class="bar">
+                        <div class="fill score-6-7" style="width: 60.0%"></div>
+                    </div>
+                    <span class="score">6/10</span>
+                </div>
+            </td>
+            <td>因果链完整但缺少数据支撑，风险已说明</td>
+        </tr>
+<tr>
+            <td><strong>表达流畅度</strong></td>
+            <td>4.0</td>
+            <td>
+                <div class="progress-bar">
+                    <div class="bar">
+                        <div class="fill score-4-5" style="width: 40.0%"></div>
+                    </div>
+                    <span class="score">4/10</span>
+                </div>
+            </td>
+            <td>填充词频率12.9次/分钟，冗余表达较多</td>
+        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Long-term Dimensions -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📈</span>
+                <h2>长期目标维度评分</h2>
+            </div>
+            <div class="card-body">
+                <table class="dimension-table">
+                    <thead>
+                        <tr>
+                            <th>维度</th>
+                            <th>评分</th>
+                            <th>进度</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+            <td><strong>声音表现力</strong></td>
+            <td>5.0</td>
+            <td>
+                <div class="progress-bar">
+                    <div class="bar">
+                        <div class="fill score-4-5" style="width: 50.0%"></div>
+                    </div>
+                    <span class="score">5/10</span>
+                </div>
+            </td>
+            <td>F0变化范围适中，但关键点缺乏强调</td>
+        </tr>
+<tr>
+            <td><strong>自信度</strong></td>
+            <td>6.0</td>
+            <td>
+                <div class="progress-bar">
+                    <div class="bar">
+                        <div class="fill score-6-7" style="width: 60.0%"></div>
+                    </div>
+                    <span class="score">6/10</span>
+                </div>
+            </td>
+            <td>整体能量稳定，但结论段略显不足</td>
+        </tr>
+<tr>
+            <td><strong>应变能力</strong></td>
+            <td>6.0</td>
+            <td>
+                <div class="progress-bar">
+                    <div class="bar">
+                        <div class="fill score-6-7" style="width: 60.0%"></div>
+                    </div>
+                    <span class="score">6/10</span>
+                </div>
+            </td>
+            <td>能回应质疑，但部分回应语速过快</td>
+        </tr>
+<tr>
+            <td><strong>专业形象</strong></td>
+            <td>7.0</td>
+            <td>
+                <div class="progress-bar">
+                    <div class="bar">
+                        <div class="fill score-6-7" style="width: 70.0%"></div>
+                    </div>
+                    <span class="score">7/10</span>
+                </div>
+            </td>
+            <td>技术内容扎实，但表达可更精炼</td>
+        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Key Segments -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">🎬</span>
+                <h2>关键片段分析</h2>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+            <div class="time">片段1 · 00:05:18 - 00:06:34</div>
+            <div class="title">背景介绍</div>
+            <div class="content">
+                <p><strong>情境：</strong>汇报开场，介绍问题背景和现象</p>
+                <p><strong>行为：</strong>F0变化835Hz，语速4.0音节/秒，停顿占比28%，填充词过多(19次)，术语密集但缺少解释</p>
+                <p><strong>建议：</strong>开场使用"问题-影响-方案"三句话框架，减少填充词</p>
+            </div>
+        </div>
+<div class="timeline-item">
+            <div class="time">片段2 · 00:18:01 - 00:19:56</div>
+            <div class="title">技术方案</div>
+            <div class="content">
+                <p><strong>情境：</strong>介绍软件复现方案和横展分析</p>
+                <p><strong>行为：</strong>F0变化268Hz，语速4.2音节/秒，填充词过多(22次)，缺少数据支撑</p>
+                <p><strong>建议：</strong>准备数据卡片，用具体数字说明方案效果</p>
+            </div>
+        </div>
+<div class="timeline-item">
+            <div class="time">片段3 · 00:33:52 - 00:34:12</div>
+            <div class="title">风险说明</div>
+            <div class="content">
+                <p><strong>情境：</strong>说明喂狗失败的风险分析</p>
+                <p><strong>行为：</strong>F0变化111.7Hz(低于基准152.7Hz)，缺乏强调，包含关键词"风险"，但音频表现平淡</p>
+                <p><strong>建议：</strong>在"风险"等关键词处提高音调或音量，或稍作停顿后重述</p>
+            </div>
+        </div>
+<div class="timeline-item">
+            <div class="time">片段4 · 00:49:24 - 00:49:59</div>
+            <div class="title">结论陈述</div>
+            <div class="content">
+                <p><strong>情境：</strong>汇报结尾，确认修复措施</p>
+                <p><strong>行为：</strong>F0变化127.7Hz，语速4.8音节/秒，结尾缺少明确的总结和下一步行动</p>
+                <p><strong>建议：</strong>结尾使用"总结-行动-时间"三要素，明确后续安排</p>
+            </div>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Problem Diagnosis -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">🔍</span>
+                <h2>问题诊断</h2>
+            </div>
+            <div class="card-body">
+                <div class="problem-grid">
+                    <div class="problem-card ">
+            <span class="severity severe">严重</span>
+            <h4>填充词过多</h4>
+            <ul><li>填充词频率：12.9次/分钟</li>
+<li>主要填充词：就是(高频)、这个(高频)、然后(高频)、那个、其实</li>
+<li>总填充词数：425次</li>
+<li>影响：降低专业感，分散听众注意力</li></ul>
+        </div>
+<div class="problem-card severity-moderate">
+            <span class="severity moderate">中等</span>
+            <h4>语速波动大</h4>
+            <ul><li>基准语速：4.9音节/秒</li>
+<li>语速过快片段：17处</li>
+<li>最高语速：10.8音节/秒（正常应控制在5-6音节/秒）</li>
+<li>影响：听众难以跟上，理解度下降</li></ul>
+        </div>
+<div class="problem-card severity-moderate">
+            <span class="severity moderate">中等</span>
+            <h4>术语未解释</h4>
+            <ul><li>术语密度：0.165（每100字含16.5个术语）</li>
+<li>发现术语：13个（fuse、复位、FTA等）</li>
+<li>已解释术语：仅2个</li>
+<li>影响：非技术背景听众难以理解</li></ul>
+        </div>
+<div class="problem-card severity-moderate">
+            <span class="severity moderate">中等</span>
+            <h4>结尾不完整</h4>
+            <ul><li>缺少明确的总结陈述</li>
+<li>缺少后续行动项的时间节点</li>
+<li>影响：决策者不确定下一步安排</li>
+<li>录制1分钟自我介绍，统计填充词数量</li>
+<li>每天练习，目标：填充词<5次/分钟</li>
+<li>提高音调10-20%</li>
+<li>或稍作停顿后重述</li>
+<li>每周选一个技术话题，用金字塔结构写1页汇报</li>
+<li>结构：结论先行 → 分论点支撑 → 数据证据</li>
+<li>每次汇报后听录音，重点关注：</li>
+<li>记录问题，下次改进</li>
+<li>选取一段汇报内容，用3种语调朗读：</li>
+<li>录音对比，找到适合的强调方式</li>
+<li>阅读《金字塔原理》（Barbara Minto）</li>
+<li>在日常沟通中练习"先说结论"</li>
+<li>参与更多方案评审，观察优秀汇报者的结构</li>
+<li>主动申请在更高层级会议汇报</li>
+<li>提前准备Q&A清单，预判可能的问题</li>
+<li>练习在压力下保持稳定语速</li>
+<li>参加Toastmasters演讲俱乐部</li>
+<li>或公司内部演讲培训</li>
+<li>每季度至少做1次正式汇报</li></ul>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Improvement Suggestions -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">💡</span>
+                <h2>改进建议</h2>
+            </div>
+            <div class="card-body">
+                <div class="suggestion-section">
+            <div class="suggestion-header">
+                <span class="badge short-term">短期</span>
+                <span>下次汇报可改进</span>
+            </div>
+            <div class="suggestion-list">
+                <div class="suggestion-item">
+                <h4><span class="number">1</span>1. 填充词控制</h4>
+                <p>使用"停顿替代法"：在想说话填充词时，改为停顿1秒。<br>**练习方法**：<br>- 录制1分钟自我介绍，统计填充词数量</p>
+            </div><div class="suggestion-item">
+                <h4><span class="number">2</span>2. 结尾三要素检查</h4>
+                <p>每次汇报结尾必须包含：<br>1. **总结**：一句话概括核心内容<br>2. **行动**：明确下一步要做什么</p>
+            </div>
+            </div>
+        </div>
+<div class="suggestion-section">
+            <div class="suggestion-header">
+                <span class="badge mid-term">中期</span>
+                <span>1-3个月提升</span>
+            </div>
+            <div class="suggestion-list">
+                <div class="suggestion-item">
+                <h4><span class="number">1</span>3. 关键词标记法</h4>
+                <p>在汇报材料中标记关键词（风险、关键、必须等），在这些词处：<br>- 提高音调10-20%<br>- 或稍作停顿后重述</p>
+            </div><div class="suggestion-item">
+                <h4><span class="number">2</span>1. 金字塔原理练习</h4>
+                <p>**练习方法**：<br>- 每周选一个技术话题，用金字塔结构写1页汇报<br>- 结构：结论先行 → 分论点支撑 → 数据证据</p>
+            </div><div class="suggestion-item">
+                <h4><span class="number">3</span>2. 录音自检</h4>
+                <p>**练习方法**：<br>- 每次汇报后听录音，重点关注：<br>- 填充词数量</p>
+            </div>
+            </div>
+        </div>
+<div class="suggestion-section">
+            <div class="suggestion-header">
+                <span class="badge long-term">长期</span>
+                <span>职业发展</span>
+            </div>
+            <div class="suggestion-list">
+                <div class="suggestion-item">
+                <h4><span class="number">1</span>3. 语调变化训练</h4>
+                <p>**练习方法**：<br>- 选取一段汇报内容，用3种语调朗读：<br>1. 平淡（基准）</p>
+            </div><div class="suggestion-item">
+                <h4><span class="number">2</span>1. 结构化思维培养</h4>
+                <p>**目标**：形成"结论先行"的思维习惯<br>**方法**：<br>- 阅读《金字塔原理》（Barbara Minto）</p>
+            </div><div class="suggestion-item">
+                <h4><span class="number">3</span>2. 压力暴露训练</h4>
+                <p>**目标**：提高应对质疑的能力<br>**方法**：<br>- 主动申请在更高层级会议汇报</p>
+            </div><div class="suggestion-item">
+                <h4><span class="number">4</span>3. 公众演讲训练</h4>
+                <p>**目标**：提升整体表达能力<br>**方法**：<br>- 参加Toastmasters演讲俱乐部</p>
+            </div>
+            </div>
+        </div>
+            </div>
+        </div>
+
+        <!-- Appendix -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📊</span>
+                <h2>附录数据</h2>
+            </div>
+            <div class="card-body">
+                <h3 style="margin-bottom: 16px; color: var(--primary-color);">音频特征统计</h3>
+                <table class="appendix-table">
+                    <thead>
+                        <tr>
+                            <th>特征</th>
+                            <th>数值</th>
+                            <th>评价</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+            <td>平均基频(F0)</td>
+            <td>142 Hz</td>
+            <td>正常男性音调范围</td>
+        </tr>
+<tr>
+            <td>基频变化范围</td>
+            <td>1968 Hz</td>
+            <td>变化范围大，有表现力潜力</td>
+        </tr>
+<tr>
+            <td>平均语速</td>
+            <td>3.0 音节/秒</td>
+            <td>略慢，可适当加快</td>
+        </tr>
+<tr>
+            <td>发声占比</td>
+            <td>66.2%</td>
+            <td>正常范围</td>
+        </tr>
+<tr>
+            <td>停顿次数</td>
+            <td>759次</td>
+            <td>较多，可精简</td>
+        </tr>
+<tr>
+            <td>长停顿次数(>1.5s)</td>
+            <td>110次</td>
+            <td>较多，影响流畅度</td>
+        </tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin: 24px 0 16px; color: var(--primary-color);">填充词统计</h3>
+                <div class="filler-chart">
+                    <div class="filler-item">
+            <div class="word">就是</div>
+            <div class="count">约120次</div>
+        </div>
+<div class="filler-item">
+            <div class="word">这个</div>
+            <div class="count">约100次</div>
+        </div>
+<div class="filler-item">
+            <div class="word">然后</div>
+            <div class="count">约80次</div>
+        </div>
+<div class="filler-item">
+            <div class="word">那个</div>
+            <div class="count">约50次</div>
+        </div>
+<div class="filler-item">
+            <div class="word">其实</div>
+            <div class="count">约40次</div>
+        </div>
+<div class="filler-item">
+            <div class="word">对</div>
+            <div class="count">约35次</div>
+        </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Methodology Reference -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📚</span>
+                <h2>分析方法论参考</h2>
+            </div>
+            <div class="card-body">
+                <div class="methodology-section">
+                    <h3>本报告基于以下专业方法论</h3>
+                    <div class="methodology-grid">
+                        <div class="methodology-card">
+                            <h4>SBI反馈框架</h4>
+                            <p>情境-行为-影响模型，确保反馈具体、客观、建设性。由Center for Creative Leadership提出。</p>
+                            <div class="source">来源: Center for Creative Leadership</div>
+                        </div>
+                        <div class="methodology-card">
+                            <h4>金字塔原理</h4>
+                            <p>结论先行、以上统下、归类分组、逻辑递进。用于评估汇报的逻辑结构清晰度。</p>
+                            <div class="source">来源: Barbara Minto, McKinsey & Company</div>
+                        </div>
+                        <div class="methodology-card">
+                            <h4>Toulmin论证模型</h4>
+                            <p>主张-数据-保证-支撑-反驳-限定六要素模型，用于评估论证质量。</p>
+                            <div class="source">来源: Stephen Toulmin</div>
+                        </div>
+                        <div class="methodology-card">
+                            <h4>ELM精细加工模型</h4>
+                            <p>中心路径与外周路径双路径说服模型，用于评估听众适配策略。</p>
+                            <div class="source">来源: Petty & Cacioppo</div>
+                        </div>
+                        <div class="methodology-card">
+                            <h4>音频特征分析</h4>
+                            <p>基于librosa和parselmouth提取F0基频、语速、能量、Jitter、Shimmer等声学特征。</p>
+                            <div class="source">来源: 语音信号处理领域标准方法</div>
+                        </div>
+                        <div class="methodology-card">
+                            <h4>时间戳对齐融合</h4>
+                            <p>将音频特征与文本内容按时间戳对齐，实现多模态综合诊断。</p>
+                            <div class="source">来源: 多模态分析方法</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">📝</span>
+                <h2>总结</h2>
+            </div>
+            <div class="card-body">
+                <div class="summary-box">
+                    <p>本次汇报分析基于音频特征和文本内容的融合诊断，主要发现如下：</p>
+                    <ul class="summary-list">
+                        <li data-number="1">1. **填充词过多**是影响专业感的主要问题，建议使用停顿替代法改进</li>
+<li data-number="2">2. **语速波动大**，部分片段语速过快（最高10.8音节/秒），影响听众理解</li>
+<li data-number="3">3. **术语未解释**，非技术背景听众可能难以跟上</li>
+<li data-number="4">4. **结尾不完整**，缺少明确的总结和后续行动项</li>
+<li data-number="5">5. **关键点缺乏强调**，音频表现平淡，可能被听众忽略</li>
+                    </ul>
+                    <p style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+                        建议按照<strong>短期→中期→长期</strong>的顺序逐步改进，重点关注评分较低的维度。
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 0.875rem;">
+            <p>会议复盘分析报告 · 生成时间：2026年05月05日</p>
+            <p style="margin-top: 8px;">本报告由Claude Code自动生成，分析方法基于专业方法论</p>
+        </footer>
+    </div>
+
+    <script>
+        // Radar Chart
+        const radarCtx = document.getElementById('radarChart').getContext('2d');
+        new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: ["\u903b\u8f91\u7ed3\u6784", "\u542c\u4f17\u9002\u914d", "\u51b3\u7b56\u4fc3\u6210", "\u8bba\u8bc1\u8d28\u91cf", "\u8868\u8fbe\u6d41\u7545\u5ea6", "\u58f0\u97f3\u8868\u73b0\u529b", "\u81ea\u4fe1\u5ea6", "\u5e94\u53d8\u80fd\u529b", "\u4e13\u4e1a\u5f62\u8c61"],
+                datasets: [{
+                    label: '评分',
+                    data: [6.0, 5.0, 8.0, 6.0, 4.0, 5.0, 6.0, 6.0, 7.0],
+                    backgroundColor: 'rgba(49, 130, 206, 0.2)',
+                    borderColor: 'rgba(49, 130, 206, 1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: 'rgba(49, 130, 206, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(49, 130, 206, 1)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 10,
+                        ticks: {
+                            stepSize: 2
+                        },
+                        pointLabels: {
+                            font: {
+                                size: 11
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Bar Chart
+        const barCtx = document.getElementById('barChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ["\u903b\u8f91\u7ed3\u6784", "\u542c\u4f17\u9002\u914d", "\u51b3\u7b56\u4fc3\u6210", "\u8bba\u8bc1\u8d28\u91cf", "\u8868\u8fbe\u6d41\u7545\u5ea6", "\u58f0\u97f3\u8868\u73b0\u529b", "\u81ea\u4fe1\u5ea6", "\u5e94\u53d8\u80fd\u529b", "\u4e13\u4e1a\u5f62\u8c61"],
+                datasets: [{
+                    label: '评分',
+                    data: [6.0, 5.0, 8.0, 6.0, 4.0, 5.0, 6.0, 6.0, 7.0],
+                    backgroundColor: ["rgba(49, 130, 206, 0.6)", "rgba(214, 158, 46, 0.6)", "rgba(56, 161, 105, 0.6)", "rgba(49, 130, 206, 0.6)", "rgba(214, 158, 46, 0.6)", "rgba(214, 158, 46, 0.6)", "rgba(49, 130, 206, 0.6)", "rgba(49, 130, 206, 0.6)", "rgba(49, 130, 206, 0.6)"],
+                    borderColor: ["rgba(49, 130, 206, 1)", "rgba(214, 158, 46, 1)", "rgba(56, 161, 105, 1)", "rgba(49, 130, 206, 1)", "rgba(214, 158, 46, 1)", "rgba(214, 158, 46, 1)", "rgba(49, 130, 206, 1)", "rgba(49, 130, 206, 1)", "rgba(49, 130, 206, 1)"],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        function get_score_color(score) {
+            if (score >= 8) return 'rgba(56, 161, 105, 0.6)';
+            if (score >= 6) return 'rgba(49, 130, 206, 0.6)';
+            if (score >= 4) return 'rgba(214, 158, 46, 0.6)';
+            return 'rgba(229, 62, 62, 0.6)';
+        }
+
+        function get_score_border_color(score) {
+            if (score >= 8) return 'rgba(56, 161, 105, 1)';
+            if (score >= 6) return 'rgba(49, 130, 206, 1)';
+            if (score >= 4) return 'rgba(214, 158, 46, 1)';
+            return 'rgba(229, 62, 62, 1)';
+        }
+    </script>
+</body>
+</html>

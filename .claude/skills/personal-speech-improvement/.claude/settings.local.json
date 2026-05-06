@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import librosa; import parselmouth; print\\('依赖检查通过'\\)\")",
+      "Bash(ffmpeg -version)"
+    ]
+  }
+}

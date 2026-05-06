@@ -1,0 +1,19 @@
+{
+  "diagnoses": [],
+  "baseline_metrics": {
+    "speech_rate": 4.8769226463241555,
+    "f0_range": 152.72273660484095,
+    "energy_mean": 0.04411035031080246,
+    "jitter": 1.0,
+    "pause_ratio": 0.19002266069751428
+  },
+  "summary": {
+    "total_diagnoses": 0,
+    "by_severity": {
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "by_type": {}
+  }
+}

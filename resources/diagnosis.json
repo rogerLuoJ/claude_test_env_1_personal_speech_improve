@@ -1,0 +1,244 @@
+{
+  "diagnoses": [
+    {
+      "time": 2032.26,
+      "time_str": "00:33:52",
+      "type": "重点内容无强调",
+      "severity": "medium",
+      "evidence_audio": "F0变化111.7Hz(基准152.7Hz)",
+      "evidence_text": "文本含关键词: 风险",
+      "impact": "听众可能忽略关键信息，影响决策质量",
+      "suggestion": "在关键词处提高音调或音量，或稍作停顿后重述"
+    },
+    {
+      "time": 2341.39,
+      "time_str": "00:39:01",
+      "type": "重点内容无强调",
+      "severity": "medium",
+      "evidence_audio": "F0变化114.0Hz(基准152.7Hz)",
+      "evidence_text": "文本含关键词: 确认",
+      "impact": "听众可能忽略关键信息，影响决策质量",
+      "suggestion": "在关键词处提高音调或音量，或稍作停顿后重述"
+    },
+    {
+      "time": 215.18,
+      "time_str": "00:03:35",
+      "type": "单调表达",
+      "severity": "low",
+      "evidence_audio": "F0变化112.6Hz(基准152.7Hz)",
+      "evidence_text": "段落长度40字",
+      "impact": "表达单调，听众易疲劳，信息传递效率低",
+      "suggestion": "在关键词处变化音调，增加表达力"
+    },
+    {
+      "time": 721.33,
+      "time_str": "00:12:01",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速9.0音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 陈述",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 862.62,
+      "time_str": "00:14:22",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速10.8音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 陈述",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 1042.82,
+      "time_str": "00:17:22",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速6.8音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 回应",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 1073.54,
+      "time_str": "00:17:53",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速8.3音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 陈述",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 1358.36,
+      "time_str": "00:22:38",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速10.0音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 陈述",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 1362.6,
+      "time_str": "00:22:42",
+      "type": "单调表达",
+      "severity": "low",
+      "evidence_audio": "F0变化102.6Hz(基准152.7Hz)",
+      "evidence_text": "段落长度77字",
+      "impact": "表达单调，听众易疲劳，信息传递效率低",
+      "suggestion": "在关键词处变化音调，增加表达力"
+    },
+    {
+      "time": 1701.04,
+      "time_str": "00:28:21",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速7.5音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 陈述",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 2126.7,
+      "time_str": "00:35:26",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速7.8音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 陈述",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 2227.94,
+      "time_str": "00:37:07",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速9.4音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 陈述",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 2277.33,
+      "time_str": "00:37:57",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速6.8音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 回应",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 2303.69,
+      "time_str": "00:38:23",
+      "type": "单调表达",
+      "severity": "low",
+      "evidence_audio": "F0变化106.3Hz(基准152.7Hz)",
+      "evidence_text": "段落长度31字",
+      "impact": "表达单调，听众易疲劳，信息传递效率低",
+      "suggestion": "在关键词处变化音调，增加表达力"
+    },
+    {
+      "time": 2303.69,
+      "time_str": "00:38:23",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速6.4音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 提问",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 2322.02,
+      "time_str": "00:38:42",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速7.1音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 回应",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 2396.19,
+      "time_str": "00:39:56",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速10.4音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 陈述",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 2601.47,
+      "time_str": "00:43:21",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速7.5音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 陈述",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 2631.19,
+      "time_str": "00:43:51",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速6.9音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 提问",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 2731.02,
+      "time_str": "00:45:31",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速7.7音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 陈述",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 2836.35,
+      "time_str": "00:47:16",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速9.7音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 陈述",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    },
+    {
+      "time": 2852.25,
+      "time_str": "00:47:32",
+      "type": "语速过快",
+      "severity": "low",
+      "evidence_audio": "语速7.3音节/秒(基准4.9)",
+      "evidence_text": "段落类型: 陈述",
+      "impact": "听众难以跟上，理解度下降",
+      "suggestion": "适当放慢语速，在关键点停顿"
+    }
+  ],
+  "baseline_metrics": {
+    "speech_rate": 4.8769226463241555,
+    "f0_range": 152.72273660484095,
+    "energy_mean": 0.04411035031080246,
+    "jitter": 1.0,
+    "pause_ratio": 0.19002266069751428
+  },
+  "summary": {
+    "total_diagnoses": 22,
+    "by_severity": {
+      "high": 0,
+      "medium": 2,
+      "low": 20
+    },
+    "by_type": {
+      "重点内容无强调": 2,
+      "单调表达": 3,
+      "语速过快": 17
+    }
+  }
+}
